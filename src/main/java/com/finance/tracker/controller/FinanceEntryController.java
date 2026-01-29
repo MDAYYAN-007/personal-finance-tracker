@@ -33,6 +33,24 @@ public class FinanceEntryController {
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
+    // Updating an entry which is already present
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<FinanceEntry>> updateEntry(
+            @PathVariable Long id,
+            @RequestBody FinanceEntry entry) {
+
+        FinanceEntry updated = financeEntryService.updateEntry(id, entry);
+
+        if (updated == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>("Entry not found with id: " + id, 404, null));
+        }
+
+        return ResponseEntity.ok(
+                new ApiResponse<>("Entry updated successfully", 200, updated)
+        );
+    }
+
 
     // Retrieve all entries from the database
     @GetMapping
@@ -55,27 +73,29 @@ public class FinanceEntryController {
 
         FinanceEntry entry = financeEntryService.getEntryById(id);
 
-        ApiResponse<FinanceEntry> response = new ApiResponse<>(
-                "Entry fetched successfully",
-                HttpStatus.OK.value(),
-                entry
-        );
+        if (entry == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>("Entry not found with id: " + id, 404, null));
+        }
 
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(
+                new ApiResponse<>("Entry fetched successfully", 200, entry)
+        );
     }
 
     // Delete a particular financial entry by ids
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteEntry(@PathVariable Long id) {
 
-        financeEntryService.deleteEntry(id);
+        boolean deleted = financeEntryService.deleteEntry(id);
 
-        ApiResponse<Void> response = new ApiResponse<>(
-                "Entry deleted successfully",
-                HttpStatus.NO_CONTENT.value(),
-                null
-        );
+        if (!deleted) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>("Entry not found with id: " + id, 404, null));
+        }
 
-        return new ResponseEntity<>(response, HttpStatus.NO_CONTENT);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT)
+                .body(new ApiResponse<>("Entry deleted successfully", 204, null));
     }
+
 }

@@ -19,6 +19,24 @@ public class FinanceEntryServiceImpl implements FinanceEntryService {
         return repository.save(entry);
     }
 
+    @Override
+    public FinanceEntry updateEntry(Long id, FinanceEntry updatedEntry) {
+
+        FinanceEntry existingEntry = repository.findById(id).orElse(null);
+
+        if (existingEntry == null) {
+            return null;
+        }
+
+        existingEntry.setAmount(updatedEntry.getAmount());
+        existingEntry.setCategory(updatedEntry.getCategory());
+        existingEntry.setType(updatedEntry.getType());
+        existingEntry.setDate(updatedEntry.getDate());
+        existingEntry.setDescription(updatedEntry.getDescription());
+
+        return repository.save(existingEntry);
+    }
+
     // Get all entries from database
     @Override
     public List<FinanceEntry> getAllEntries() {
@@ -28,13 +46,19 @@ public class FinanceEntryServiceImpl implements FinanceEntryService {
     // Get entry by id in database
     @Override
     public FinanceEntry getEntryById(Long id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Entry not found with id: " + id));
+        return repository.findById(id).orElse(null);
     }
 
     // Function to delete finance entry by id
     @Override
-    public void deleteEntry(Long id) {
+    public boolean deleteEntry(Long id) {
+
+        if (!repository.existsById(id)) {
+            return false;
+        }
+
         repository.deleteById(id);
+        return true;
     }
+
 }
