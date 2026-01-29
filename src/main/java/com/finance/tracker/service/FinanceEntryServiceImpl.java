@@ -6,7 +6,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+
 import com.finance.tracker.dto.SummaryResponseDTO;
+import java.time.LocalDate;
+
 
 @Service
 @RequiredArgsConstructor
@@ -77,5 +80,35 @@ public class FinanceEntryServiceImpl implements FinanceEntryService {
         );
     }
 
+    @Override
+    public List<FinanceEntry> filterEntries(
+            String type,
+            String category,
+            LocalDate startDate,
+            LocalDate endDate
+    ) {
+
+        if (type != null && category != null) {
+            return repository.findByTypeAndCategory(type, category);
+        }
+
+        if (type != null && startDate != null && endDate != null) {
+            return repository.findByTypeAndDateBetween(type, startDate, endDate);
+        }
+
+        if (startDate != null && endDate != null) {
+            return repository.findByDateBetween(startDate, endDate);
+        }
+
+        if (type != null) {
+            return repository.findByType(type);
+        }
+
+        if (category != null) {
+            return repository.findByCategory(category);
+        }
+
+        return repository.findAll();
+    }
 
 }

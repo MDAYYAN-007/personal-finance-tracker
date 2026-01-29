@@ -7,11 +7,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import com.finance.tracker.dto.ApiResponse;
 import com.finance.tracker.dto.SummaryResponseDTO;
-
 
 @RestController
 @RequestMapping("/api/v1/entries")
@@ -116,4 +116,34 @@ public class FinanceEntryController {
         return ResponseEntity.ok(response);
     }
 
+    // Get filtered data from database
+    @GetMapping("/filter")
+    public ResponseEntity<ApiResponse<List<FinanceEntry>>> filterEntries(
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate
+    ) {
+
+        List<FinanceEntry> entries =
+                financeEntryService.filterEntries(type, category, startDate, endDate);
+
+        if (entries.isEmpty()) {
+            return ResponseEntity.ok(
+                    new ApiResponse<>(
+                            "No data found for the applied filter",
+                            200,
+                            entries
+                    )
+            );
+        }
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(
+                        "Filtered entries fetched successfully",
+                        200,
+                        entries
+                )
+        );
+    }
 }

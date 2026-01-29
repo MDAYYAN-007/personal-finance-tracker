@@ -4,6 +4,8 @@ import com.finance.tracker.entity.FinanceEntry;
 import com.finance.tracker.dto.SummaryResponseDTO;
 
 import java.util.List;
+import java.time.LocalDate;
+
 
 // Using an interface helps in separating what an application does from how it does
 public interface FinanceEntryService {
@@ -25,4 +27,12 @@ public interface FinanceEntryService {
 
     // Method to get summary
     SummaryResponseDTO getSummary();
+
+    // Method to get filtered data
+    List<FinanceEntry> filterEntries(
+            String type,
+            String category,
+            LocalDate startDate,
+            LocalDate endDate
+    );
 }
