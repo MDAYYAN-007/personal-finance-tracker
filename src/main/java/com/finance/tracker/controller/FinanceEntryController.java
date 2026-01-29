@@ -4,6 +4,7 @@ import com.finance.tracker.entity.FinanceEntry;
 import com.finance.tracker.service.FinanceEntryService;
 import com.finance.tracker.dto.ApiResponse;
 import com.finance.tracker.dto.SummaryResponseDTO;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
@@ -11,6 +12,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -25,7 +28,7 @@ public class FinanceEntryController {
 
     // Create a new financial entry
     @PostMapping
-    public ResponseEntity<ApiResponse<FinanceEntry>> addEntry(@RequestBody FinanceEntry entry) {
+    public ResponseEntity<ApiResponse<FinanceEntry>> addEntry(@Valid @RequestBody FinanceEntry entry) {
 
         FinanceEntry savedEntry = financeEntryService.addEntry(entry);
 
@@ -42,7 +45,7 @@ public class FinanceEntryController {
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<FinanceEntry>> updateEntry(
             @PathVariable Long id,
-            @RequestBody FinanceEntry entry) {
+            @Valid @RequestBody FinanceEntry entry) {
 
         FinanceEntry updated = financeEntryService.updateEntry(id, entry);
 
@@ -183,5 +186,36 @@ public class FinanceEntryController {
         return ResponseEntity.ok()
                 .headers(headers)
                 .body(csvBytes);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponse<String>> handleValidationErrors(
+            MethodArgumentNotValidException ex) {
+
+        String errorMessage = ex.getBindingResult()
+                .getFieldErrors()
+                .get(0)
+                .getDefaultMessage();
+
+        return ResponseEntity.badRequest().body(
+                new ApiResponse<>(
+                        errorMessage,
+                        400,
+                        null
+                )
+        );
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiResponse<String>> handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex) {
+
+        return ResponseEntity.badRequest().body(
+                new ApiResponse<>(
+                        "Invalid id format. Id must be a number",
+                        400,
+                        null
+                )
+        );
     }
 }
