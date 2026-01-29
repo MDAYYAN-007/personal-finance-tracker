@@ -109,6 +109,59 @@
 						}
 					},
 					"response": []
+				},
+				{
+					"name": "Update Finance Entry",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"amount\": 1500,\n  \"category\": \"Food\",\n  \"type\": \"EXPENSE\",\n  \"date\": \"2026-01-30\",\n  \"description\": \"Updated groceries\"\n}\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/v1/entries/2",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"v1",
+								"entries",
+								"2"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Summary",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/v1/entries/summary",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"v1",
+								"entries",
+								"summary"
+							]
+						}
+					},
+					"response": []
 				}
 			]
 		}

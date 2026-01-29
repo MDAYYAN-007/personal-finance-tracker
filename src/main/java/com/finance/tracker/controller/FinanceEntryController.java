@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 import com.finance.tracker.dto.ApiResponse;
+import com.finance.tracker.dto.SummaryResponseDTO;
+
 
 @RestController
 @RequestMapping("/api/v1/entries")
@@ -96,6 +98,22 @@ public class FinanceEntryController {
 
         return ResponseEntity.status(HttpStatus.NO_CONTENT)
                 .body(new ApiResponse<>("Entry deleted successfully", 204, null));
+    }
+
+    // Get basic summary of the expenses
+    @GetMapping("/summary")
+    public ResponseEntity<ApiResponse<SummaryResponseDTO>> getSummary() {
+
+        SummaryResponseDTO summary = financeEntryService.getSummary();
+
+        ApiResponse<SummaryResponseDTO> response =
+                new ApiResponse<>(
+                        "Summary fetched successfully",
+                        200,
+                        summary
+                );
+
+        return ResponseEntity.ok(response);
     }
 
 }

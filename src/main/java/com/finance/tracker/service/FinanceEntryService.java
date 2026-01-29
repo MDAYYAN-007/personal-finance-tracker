@@ -1,6 +1,7 @@
 package com.finance.tracker.service;
 
 import com.finance.tracker.entity.FinanceEntry;
+import com.finance.tracker.dto.SummaryResponseDTO;
 
 import java.util.List;
 
@@ -19,6 +20,9 @@ public interface FinanceEntryService {
     //Method to get finance entry by id
     FinanceEntry getEntryById(Long id);
 
-    // Method to delete finance entty by id
+    // Method to delete finance entry by id
     boolean deleteEntry(Long id);
+
+    // Method to get summary
+    SummaryResponseDTO getSummary();
 }

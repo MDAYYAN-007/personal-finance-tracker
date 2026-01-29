@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import com.finance.tracker.dto.SummaryResponseDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -60,5 +61,21 @@ public class FinanceEntryServiceImpl implements FinanceEntryService {
         repository.deleteById(id);
         return true;
     }
+
+    @Override
+    public SummaryResponseDTO getSummary() {
+
+        Double totalIncome = repository.getTotalIncome();
+        Double totalExpense = repository.getTotalExpense();
+
+        Double balance = totalIncome - totalExpense;
+
+        return new SummaryResponseDTO(
+                totalIncome,
+                totalExpense,
+                balance
+        );
+    }
+
 
 }
