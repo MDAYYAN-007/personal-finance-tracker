@@ -2,16 +2,19 @@ package com.finance.tracker.controller;
 
 import com.finance.tracker.entity.FinanceEntry;
 import com.finance.tracker.service.FinanceEntryService;
+import com.finance.tracker.dto.ApiResponse;
+import com.finance.tracker.dto.SummaryResponseDTO;
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 
 import java.time.LocalDate;
 import java.util.List;
-
-import com.finance.tracker.dto.ApiResponse;
-import com.finance.tracker.dto.SummaryResponseDTO;
+import java.nio.charset.StandardCharsets;
 
 @RestController
 @RequestMapping("/api/v1/entries")
@@ -145,5 +148,40 @@ public class FinanceEntryController {
                         entries
                 )
         );
+    }
+
+    @GetMapping("/export")
+    public ResponseEntity<byte[]> exportEntriesToCsv() {
+
+        List<FinanceEntry> entries =
+                financeEntryService.getAllEntriesForExport();
+
+        StringBuilder csvData = new StringBuilder();
+
+        // CSV Header
+        csvData.append("Id,Amount,Category,Type,Date,Description\n");
+
+        // CSV Rows
+        for (FinanceEntry entry : entries) {
+            csvData.append(entry.getId()).append(",")
+                    .append(entry.getAmount()).append(",")
+                    .append(entry.getCategory()).append(",")
+                    .append(entry.getType()).append(",")
+                    .append(entry.getDate()).append(",")
+                    .append(entry.getDescription() == null ? "" : entry.getDescription())
+                    .append("\n");
+        }
+
+        byte[] csvBytes = csvData.toString()
+                .getBytes(StandardCharsets.UTF_8);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.TEXT_PLAIN);
+        headers.set(HttpHeaders.CONTENT_DISPOSITION,
+                "attachment; filename=finance_entries.csv");
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(csvBytes);
     }
 }

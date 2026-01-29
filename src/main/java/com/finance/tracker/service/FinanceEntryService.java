@@ -35,4 +35,8 @@ public interface FinanceEntryService {
             LocalDate startDate,
             LocalDate endDate
     );
+
+    // Method to export data
+    List<FinanceEntry> getAllEntriesForExport();
+
 }

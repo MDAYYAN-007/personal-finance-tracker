@@ -111,4 +111,9 @@ public class FinanceEntryServiceImpl implements FinanceEntryService {
         return repository.findAll();
     }
 
+    @Override
+    public List<FinanceEntry> getAllEntriesForExport() {
+        return repository.findAll();
+    }
+
 }
