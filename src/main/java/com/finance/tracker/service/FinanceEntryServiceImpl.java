@@ -1,0 +1,81 @@
+package com.finance.tracker.service;
+
+import com.finance.tracker.entity.FinanceEntry;
+import com.finance.tracker.repository.FinanceEntryRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import com.finance.tracker.dto.SummaryResponseDTO;
+
+@Service
+@RequiredArgsConstructor
+public class FinanceEntryServiceImpl implements FinanceEntryService {
+
+    private final FinanceEntryRepository repository;
+
+    // Save entry into database
+    @Override
+    public FinanceEntry addEntry(FinanceEntry entry) {
+        return repository.save(entry);
+    }
+
+    @Override
+    public FinanceEntry updateEntry(Long id, FinanceEntry updatedEntry) {
+
+        FinanceEntry existingEntry = repository.findById(id).orElse(null);
+
+        if (existingEntry == null) {
+            return null;
+        }
+
+        existingEntry.setAmount(updatedEntry.getAmount());
+        existingEntry.setCategory(updatedEntry.getCategory());
+        existingEntry.setType(updatedEntry.getType());
+        existingEntry.setDate(updatedEntry.getDate());
+        existingEntry.setDescription(updatedEntry.getDescription());
+
+        return repository.save(existingEntry);
+    }
+
+    // Get all entries from database
+    @Override
+    public List<FinanceEntry> getAllEntries() {
+        return repository.findAll();
+    }
+
+    // Get entry by id in database
+    @Override
+    public FinanceEntry getEntryById(Long id) {
+        return repository.findById(id).orElse(null);
+    }
+
+    // Function to delete finance entry by id
+    @Override
+    public boolean deleteEntry(Long id) {
+
+        if (!repository.existsById(id)) {
+            return false;
+        }
+
+        repository.deleteById(id);
+        return true;
+    }
+
+    @Override
+    public SummaryResponseDTO getSummary() {
+
+        Double totalIncome = repository.getTotalIncome();
+        Double totalExpense = repository.getTotalExpense();
+
+        Double balance = totalIncome - totalExpense;
+
+        return new SummaryResponseDTO(
+                totalIncome,
+                totalExpense,
+                balance
+        );
+    }
+
+
+}
