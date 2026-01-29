@@ -16,26 +16,26 @@ public class FinanceEntryController {
 
     private final FinanceEntryService financeEntryService;
 
-    // CREATE
+    // Create a new financial entry
     @PostMapping
     public ResponseEntity<FinanceEntry> addEntry(@RequestBody FinanceEntry entry) {
         FinanceEntry savedEntry = financeEntryService.addEntry(entry);
         return new ResponseEntity<>(savedEntry, HttpStatus.CREATED);
     }
 
-    // READ - ALL
+    // Retrieve all entries from the database
     @GetMapping
     public ResponseEntity<List<FinanceEntry>> getAllEntries() {
         return ResponseEntity.ok(financeEntryService.getAllEntries());
     }
 
-    // READ - BY ID
+    // Get data row by id
     @GetMapping("/{id}")
     public ResponseEntity<FinanceEntry> getEntryById(@PathVariable Long id) {
         return ResponseEntity.ok(financeEntryService.getEntryById(id));
     }
 
-    // DELETE
+    // Delete a particular financial entry by ids
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEntry(@PathVariable Long id) {
         financeEntryService.deleteEntry(id);
