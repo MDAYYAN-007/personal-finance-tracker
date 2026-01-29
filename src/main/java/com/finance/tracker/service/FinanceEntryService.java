@@ -39,4 +39,6 @@ public interface FinanceEntryService {
     // Method to export data
     List<FinanceEntry> getAllEntriesForExport();
 
+    // Method to get yearly or monthly summary
+    SummaryResponseDTO getPeriodSummary(Integer year, Integer month);
 }

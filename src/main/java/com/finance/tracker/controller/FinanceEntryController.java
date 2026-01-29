@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -153,6 +154,7 @@ public class FinanceEntryController {
         );
     }
 
+    // Get API which downloads csv
     @GetMapping("/export")
     public ResponseEntity<byte[]> exportEntriesToCsv() {
 
@@ -188,6 +190,36 @@ public class FinanceEntryController {
                 .body(csvBytes);
     }
 
+    // Get summary for the given period of time
+    @GetMapping("/summary/period")
+    public ResponseEntity<ApiResponse<SummaryResponseDTO>> getPeriodSummary(
+            @RequestParam Integer year,
+            @RequestParam(required = false) Integer month
+    ) {
+
+        SummaryResponseDTO summary =
+                financeEntryService.getPeriodSummary(year, month);
+
+        if (summary == null) {
+            return ResponseEntity.badRequest().body(
+                    new ApiResponse<>(
+                            "Invalid year or month provided",
+                            400,
+                            null
+                    )
+            );
+        }
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(
+                        "Period summary fetched successfully",
+                        200,
+                        summary
+                )
+        );
+    }
+
+    // An exception handler that handles exceptions sent from entity
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<String>> handleValidationErrors(
             MethodArgumentNotValidException ex) {
@@ -206,16 +238,32 @@ public class FinanceEntryController {
         );
     }
 
+    // Exception handler that handles any exception mismatch
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiResponse<String>> handleTypeMismatch(
             MethodArgumentTypeMismatchException ex) {
 
         return ResponseEntity.badRequest().body(
                 new ApiResponse<>(
-                        "Invalid id format. Id must be a number",
+                        "Invalid parameter type. Please provide numeric values",
                         400,
                         null
                 )
         );
     }
+
+    // Exception to handle invalid date
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiResponse<String>> handleInvalidJson(
+            HttpMessageNotReadableException ex) {
+
+        return ResponseEntity.badRequest().body(
+                new ApiResponse<>(
+                        "Invalid request body or date format. Expected yyyy-MM-dd",
+                        400,
+                        null
+                )
+        );
+    }
+
 }

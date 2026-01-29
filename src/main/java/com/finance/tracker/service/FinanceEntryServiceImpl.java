@@ -6,10 +6,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-
-import com.finance.tracker.dto.SummaryResponseDTO;
 import java.time.LocalDate;
-
+import java.time.YearMonth;
+import com.finance.tracker.dto.SummaryResponseDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -65,6 +64,7 @@ public class FinanceEntryServiceImpl implements FinanceEntryService {
         return true;
     }
 
+    // Function to get finance summary
     @Override
     public SummaryResponseDTO getSummary() {
 
@@ -80,6 +80,7 @@ public class FinanceEntryServiceImpl implements FinanceEntryService {
         );
     }
 
+    // function to get entries by applying filter
     @Override
     public List<FinanceEntry> filterEntries(
             String type,
@@ -111,9 +112,50 @@ public class FinanceEntryServiceImpl implements FinanceEntryService {
         return repository.findAll();
     }
 
+    // Function to export data in form of csv
     @Override
     public List<FinanceEntry> getAllEntriesForExport() {
         return repository.findAll();
     }
 
+    // Function to get summary by year and month
+    @Override
+    public SummaryResponseDTO getPeriodSummary(Integer year, Integer month) {
+
+        // Validation
+        if (year == null) {
+            return null;
+        }
+
+        LocalDate startDate;
+        LocalDate endDate;
+
+        // Monthly summary
+        if (month != null) {
+
+            if (month < 1 || month > 12) {
+                return null;
+            }
+
+            YearMonth yearMonth = YearMonth.of(year, month);
+            startDate = yearMonth.atDay(1);
+            endDate = yearMonth.atEndOfMonth();
+
+        } else {
+            // Yearly summary
+            startDate = LocalDate.of(year, 1, 1);
+            endDate = LocalDate.of(year, 12, 31);
+        }
+
+        Double totalIncome = repository.getIncomeForPeriod(startDate, endDate);
+        Double totalExpense = repository.getExpenseForPeriod(startDate, endDate);
+
+        Double balance = totalIncome - totalExpense;
+
+        return new SummaryResponseDTO(
+                totalIncome,
+                totalExpense,
+                balance
+        );
+    }
 }
